@@ -875,6 +875,18 @@ public class X509UtilTest extends BaseX509ParameterizedTestCase {
                         .newEngine(UnpooledByteBufAllocator.DEFAULT);
                     assertArrayEquals(protocols, nettyEngine.getEnabledProtocols());
                     assertArrayEquals(expectedEngine.getEnabledCipherSuites(), nettyEngine.getEnabledCipherSuites());
+                    if (Arrays.asList(protocols).contains(X509Util.TLS_1_3)) {
+                        String[] tls13CipherSuites = {
+                            "TLS_AES_128_GCM_SHA256",
+                            "TLS_AES_256_GCM_SHA384",
+                            "TLS_CHACHA20_POLY1305_SHA256",
+                            "TLS_AES_128_CCM_SHA256",
+                            "TLS_AES_128_CCM_8_SHA256"
+                        };
+                        assertTrue(Arrays.stream(nettyEngine.getEnabledCipherSuites())
+                            .anyMatch(Arrays.asList(tls13CipherSuites)::contains),
+                            "Netty must enable a TLSv1.3 cipher suite when TLSv1.3 is enabled");
+                    }
                     assertTrue(nettyEngine.getNeedClientAuth());
                     assertEquals(fips && util instanceof QuorumX509Util ? "HTTPS" : null,
                         nettyEngine.getSSLParameters().getEndpointIdentificationAlgorithm());
