@@ -32,6 +32,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Test connectivity harness
+        run: python3 -B -m unittest discover -s tools/ci -p 'test_*.py'
       - name: Set up JDK ${{ matrix.jdk }}
         uses: actions/setup-java@ad2b38190b15e4d6bdf0c97fb4fca8412226d287 # v5.3.0
         with:
@@ -64,16 +66,29 @@ jobs:
         run: tar -xzvf apache-zookeeper-${{ matrix.zk }}-bin.tar.gz
       - name: Test ZooKeeper nightly server and ${{ matrix.zk }} client
         if: matrix.zk != 'nightly'
-        run: tools/ci/test-connectivity.py --server . --client apache-zookeeper-${{ matrix.zk }}-bin
+        run: >-
+          tools/ci/test-connectivity.py --server . --client apache-zookeeper-${{ matrix.zk }}-bin
+          --log-dir connectivity-logs/nightly-server-${{ matrix.zk }}-client
         env:
           ZOOCFG: zoo_sample.cfg
       - name: Test ZooKeeper ${{ matrix.zk }} server and nightly client
         if: matrix.zk != 'nightly'
-        run: tools/ci/test-connectivity.py --server apache-zookeeper-${{ matrix.zk }}-bin --client .
+        run: >-
+          tools/ci/test-connectivity.py --server apache-zookeeper-${{ matrix.zk }}-bin --client .
+          --log-dir connectivity-logs/${{ matrix.zk }}-server-nightly-client
         env:
           ZOOCFG: zoo_sample.cfg
       - name: Test ZooKeeper nightly server and client
         if: matrix.zk == 'nightly'
-        run: tools/ci/test-connectivity.py --server . --client .
+        run: >-
+          tools/ci/test-connectivity.py --server . --client .
+          --log-dir connectivity-logs/nightly-server-nightly-client
         env:
           ZOOCFG: zoo_sample.cfg
+      - name: Upload compatibility logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: compatibility-logs-${{ matrix.jdk }}-${{ matrix.zk }}-attempt-${{ github.run_attempt }}
+          path: connectivity-logs/
+          if-no-files-found: warn
