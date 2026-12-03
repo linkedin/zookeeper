@@ -2108,6 +2108,12 @@ the variable does.
     The property is read when the server class is initialized; changing it
     requires a server restart.
 
+    Compared with 3.6.3-35, ZooKeeper 3.8.7 checks READ permission for
+    `exists()` on existing znodes. In **dryrun** mode, high-frequency
+    `exists()` requests that would be denied can therefore generate additional
+    WARN log volume. Assess logging throughput and storage before enabling
+    **dryrun** for such workloads.
+
 * *quorumListenOnAllIPs* :
     When set to true the ZooKeeper server will listen
     for connections from its peers on all available IP addresses,
