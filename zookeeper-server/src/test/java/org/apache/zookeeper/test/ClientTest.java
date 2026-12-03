@@ -213,6 +213,7 @@ public class ClientTest extends ClientBase {
             other.addAuthInfo("digest", "owner:wrong-password".getBytes(StandardCharsets.UTF_8));
             owner.create("/acl-modes", new byte[]{1}, Ids.CREATOR_ALL_ACL, CreateMode.PERSISTENT);
             owner.create("/acl-modes/child", new byte[]{2}, Ids.CREATOR_ALL_ACL, CreateMode.PERSISTENT);
+            assertEquals(0, owner.exists("/acl-modes", false).getVersion());
             assertArrayEquals(new byte[]{1}, owner.getData("/acl-modes", true, null));
             assertEquals(Collections.singletonList("child"), owner.getChildren("/acl-modes", true));
             owner.setData("/acl-modes", new byte[]{3}, -1);
@@ -220,6 +221,7 @@ public class ClientTest extends ClientBase {
             owner.setACL("/acl-modes", acl, -1);
 
             for (Executable operation : Arrays.<Executable>asList(
+                () -> assertEquals(1, other.exists("/acl-modes", false).getVersion()),
                 () -> other.getData("/acl-modes", true, null),
                 () -> other.getChildren("/acl-modes", true),
                 () -> other.setData("/acl-modes", new byte[]{4}, -1),

@@ -21,6 +21,7 @@ package org.apache.zookeeper.test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
@@ -91,7 +92,13 @@ public class ClientSkipACLDryRunTest extends ClientTest {
             owner.create("/dryruntest", new byte[]{1}, ZooDefs.Ids.CREATOR_ALL_ACL, CreateMode.PERSISTENT);
             assertArrayEquals(new byte[]{1}, owner.getData("/dryruntest", false, null));
             owner.setData("/dryruntest", new byte[]{2}, -1);
+            assertEquals(1, owner.exists("/dryruntest", false).getVersion());
+            assertNull(other.exists("/dryruntest/missing", false));
             assertFalse(logger.getOutputStream().toString().contains(FAILURE));
+            logger.getOutputStream().reset();
+
+            assertEquals(1, other.exists("/dryruntest", false).getVersion());
+            assertDiagnostic(logger.getOutputStream().toString(), "/dryruntest", Perms.READ, other.getSessionId());
             logger.getOutputStream().reset();
 
             assertArrayEquals(new byte[]{2}, other.getData("/dryruntest", false, null));
