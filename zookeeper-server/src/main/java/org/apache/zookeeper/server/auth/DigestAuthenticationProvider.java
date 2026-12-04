@@ -18,7 +18,6 @@
 
 package org.apache.zookeeper.server.auth;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import org.apache.zookeeper.KeeperException;
@@ -119,7 +118,9 @@ public class DigestAuthenticationProvider implements AuthenticationProvider {
 
     // @VisibleForTesting
     public static byte[] digest(String idPassword) throws NoSuchAlgorithmException {
-        return MessageDigest.getInstance(DIGEST_ALGORITHM).digest(idPassword.getBytes(UTF_8));
+        // Platform default charset, as in branch-3.6: persisted digest ACL ids were hashed this way, so a fixed
+        // charset would stop non-ASCII credentials from matching them on hosts whose default charset is not UTF-8.
+        return MessageDigest.getInstance(DIGEST_ALGORITHM).digest(idPassword.getBytes());
     }
 
     public KeeperException.Code handleAuthentication(ServerCnxn cnxn, byte[] authData) {
