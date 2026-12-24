@@ -1085,6 +1085,18 @@ property, when available, is noted below.
     effect due to TLS handshake timeout when there are too many in-flight TLS 
     handshakes. Set it to something like 250 is good enough to avoid herd effect.
 
+* *learner.closeSocketAsync*
+    (Java system property: **zookeeper.learner.closeSocketAsync**)
+    Close the connection to the leader or observer master asynchronously so that a slow TLS
+    close does not delay learner shutdown or a new election. The default is `false`.
+    The legacy Java system property **learner.closeSocketAsync** is also supported.
+
+* *leader.closeSocketAsync*
+    (Java system property: **zookeeper.leader.closeSocketAsync**)
+    Close learner connections asynchronously so that a slow TLS close after a sync timeout
+    does not delay PINGs to healthy learners. The default is `false`.
+    The legacy Java system property **leader.closeSocketAsync** is also supported.
+
 * *learner.asyncSending*
   (Java system property: **zookeeper.learner.asyncSending**)
   (Java system property: **learner.asyncSending**)(Added for backward compatibility)
@@ -1486,7 +1498,9 @@ and [SASL authentication for ZooKeeper](https://cwiki.apache.org/confluence/disp
 * *sslQuorum* :
     (Java system property: **zookeeper.sslQuorum**)
     **New in 3.5.5:**
-    Enables encrypted quorum communication. Default is `false`.
+    Enables encrypted quorum communication. Default is `false`. Consider enabling
+    *leader.closeSocketAsync* and *learner.closeSocketAsync* to prevent slow TLS closes
+    from delaying heartbeats or learner shutdown.
 
 * *ssl.keyStore.location and ssl.keyStore.password* and *ssl.quorum.keyStore.location* and *ssl.quorum.keyStore.password* :
     (Java system properties: **zookeeper.ssl.keyStore.location** and **zookeeper.ssl.keyStore.password** and **zookeeper.ssl.quorum.keyStore.location** and **zookeeper.ssl.quorum.keyStore.password**)

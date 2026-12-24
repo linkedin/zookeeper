@@ -236,6 +236,8 @@ public final class ServerMetrics {
         TLS_HANDSHAKE_EXCEEDED = metricsContext.getCounter("tls_handshake_exceeded");
 
         JVM_PAUSE_TIME = metricsContext.getSummary("jvm_pause_time_ms", DetailLevel.ADVANCED);
+
+        SOCKET_CLOSING_TIME = metricsContext.getSummary("socket_closing_time", DetailLevel.BASIC);
     }
 
     /**
@@ -455,6 +457,8 @@ public final class ServerMetrics {
     public final Counter TLS_HANDSHAKE_EXCEEDED;
 
     public final Summary JVM_PAUSE_TIME;
+
+    public final Summary SOCKET_CLOSING_TIME;
 
     private final MetricsProvider metricsProvider;
 
